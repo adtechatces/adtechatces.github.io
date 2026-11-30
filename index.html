@@ -397,7 +397,7 @@
             <input id="jobtitle" name="title" type="text" autocomplete="organization-title" maxlength="80">
           </div>
           <div class="field">
-            <label for="email">Your email</label>
+            <label for="email">Work email</label>
             <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" required aria-describedby="email-msg">
           </div>
           <p class="suggest" id="suggest" hidden></p>
@@ -599,11 +599,15 @@ function suggestFor(email) {
   if (tld) return `${local}@${tld[1]}.com`;
   return null;
 }
+const PERSONAL = ["gmail.com", "googlemail.com", "yahoo.com", "ymail.com", "rocketmail.com", "hotmail.com", "outlook.com", "live.com", "msn.com", "icloud.com", "me.com", "mac.com", "aol.com", "proton.me", "protonmail.com", "pm.me", "gmx.com", "gmx.net", "gmx.de", "mail.com", "zoho.com", "fastmail.com", "tutanota.com", "tuta.io", "duck.com", "yandex.com", "yandex.ru", "mail.ru", "qq.com", "163.com", "126.com", "web.de", "t-online.de", "orange.fr", "free.fr", "walla.co.il", "walla.com", "btinternet.com", "comcast.net", "verizon.net", "att.net", "sbcglobal.net", "bellsouth.net", "cox.net"];
+const PERSONAL_RE = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|aol|gmx|yandex|protonmail)\.[a-z.]+$/;
+const isPersonal = (email) => { const d = email.slice(email.lastIndexOf("@") + 1).toLowerCase(); return PERSONAL.includes(d) || PERSONAL_RE.test(d); };
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
 
 const MESSAGES = {
   invalid_email: () => "That email address doesn't look right. Check it and try again.",
-  disposable: () => "Temporary email addresses can't be used here. Use your work or personal email.",
+  disposable: () => "Temporary email addresses can't be used here. Use your work email.",
+  personal_email: () => `Use your work email. Personal addresses like Gmail can't be used here. No company address? Write to ${CONFIG.contactEmail} and we'll add you.`,
   no_mail_server: (ctx) => `We couldn't find a mail server for ${ctx.domain || "that domain"}. Check the spelling.`,
   consent_required: () => "Tick the box to agree, then we'll send your code.",
   name_required: () => "Add your name so we know who's joining.",
@@ -705,6 +709,7 @@ $("#step-email").addEventListener("submit", async (e) => {
   if (!who.name) { $("#fullname").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.name_required()); $("#fullname").focus(); return; }
   if (!who.company) { $("#company").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.company_required()); $("#company").focus(); return; }
   if (!EMAIL_RE.test(email)) { $("#email").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.invalid_email()); $("#email").focus(); return; }
+  if (isPersonal(email)) { $("#email").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.personal_email()); $("#email").focus(); return; }
   if (!$("#consent").checked) { say(msg, MESSAGES.consent_required()); $("#consent").focus(); return; }
   const btn = $("#send-btn");
   btn.disabled = true; btn.textContent = "Sending…"; say(msg, "");

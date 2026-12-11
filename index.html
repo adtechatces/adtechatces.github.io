@@ -40,6 +40,7 @@
     --k-meals: #F49AB2;
     --k-content: #B3A6FF;
     --k-suites: #7EDCCB;
+    --k-meetings: #8FB8FF;
     --ok: #86E3B0;
     --err: #FF9C93;
     --display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif;
@@ -172,7 +173,7 @@
   .chip svg { width: 16px; height: 16px; color: var(--gold); }
   .chip[aria-pressed="true"] svg { color: #B57F00; }
   .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--k, var(--champagne)); box-shadow: 0 0 8px var(--k, var(--champagne)); }
-  .k-drinks { --k: var(--k-drinks); } .k-meals { --k: var(--k-meals); } .k-content { --k: var(--k-content); } .k-suites { --k: var(--k-suites); }
+  .k-drinks { --k: var(--k-drinks); } .k-meals { --k: var(--k-meals); } .k-content { --k: var(--k-content); } .k-suites { --k: var(--k-suites); } .k-meetings { --k: var(--k-meetings); }
 
   /* ============ Sections ============ */
   section.block { padding: clamp(1.5rem, 4vw, 2.5rem) 0 0; }
@@ -537,11 +538,13 @@ const KINDS = {
   drinks: "Parties & happy hours",
   meals: "Breakfasts & dinners",
   content: "Summits & sessions",
-  suites: "Suites & lounges"
+  suites: "Suites & lounges",
+  meetings: "Meetings by appointment"
 };
 function kindOf(type) {
   const t = String(type || "").toLowerCase();
-  if (/suite|meeting|activation/.test(t)) return "suites";
+  if (/meeting/.test(t)) return "meetings";
+  if (/suite|activation/.test(t)) return "suites";
   if (/breakfast|brunch|lunch|dinner/.test(t)) return "meals";
   if (/party|happy|cocktail|reception/.test(t)) return "drinks";
   if (/lounge/.test(t)) return "suites";
@@ -602,6 +605,9 @@ function suggestFor(email) {
 const PERSONAL = ["gmail.com", "googlemail.com", "yahoo.com", "ymail.com", "rocketmail.com", "hotmail.com", "outlook.com", "live.com", "msn.com", "icloud.com", "me.com", "mac.com", "aol.com", "proton.me", "protonmail.com", "pm.me", "gmx.com", "gmx.net", "gmx.de", "mail.com", "zoho.com", "fastmail.com", "tutanota.com", "tuta.io", "duck.com", "yandex.com", "yandex.ru", "mail.ru", "qq.com", "163.com", "126.com", "web.de", "t-online.de", "orange.fr", "free.fr", "walla.co.il", "walla.com", "btinternet.com", "comcast.net", "verizon.net", "att.net", "sbcglobal.net", "bellsouth.net", "cox.net"];
 const PERSONAL_RE = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|aol|gmx|yandex|protonmail)\.[a-z.]+$/;
 const isPersonal = (email) => { const d = email.slice(email.lastIndexOf("@") + 1).toLowerCase(); return PERSONAL.includes(d) || PERSONAL_RE.test(d); };
+/* Personal addresses approved by hand, stored as SHA-256 of the lowercased email */
+const ALLOWED = ["538a3f3ccd80b724ed9887fab6fe821d959957476e836ea310fb785ade78e43a"];
+const sha256hex = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
 
 const MESSAGES = {
@@ -709,7 +715,7 @@ $("#step-email").addEventListener("submit", async (e) => {
   if (!who.name) { $("#fullname").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.name_required()); $("#fullname").focus(); return; }
   if (!who.company) { $("#company").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.company_required()); $("#company").focus(); return; }
   if (!EMAIL_RE.test(email)) { $("#email").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.invalid_email()); $("#email").focus(); return; }
-  if (isPersonal(email)) { $("#email").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.personal_email()); $("#email").focus(); return; }
+  if (isPersonal(email) && !ALLOWED.includes(await sha256hex(email).catch(() => ""))) { $("#email").setAttribute("aria-invalid", "true"); say(msg, MESSAGES.personal_email()); $("#email").focus(); return; }
   if (!$("#consent").checked) { say(msg, MESSAGES.consent_required()); $("#consent").focus(); return; }
   const btn = $("#send-btn");
   btn.disabled = true; btn.textContent = "Sending…"; say(msg, "");

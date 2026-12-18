@@ -164,7 +164,7 @@
   .mcg-card .li:hover { border-color: var(--champagne); color: #fff; }
   .mcg-card .t2 { display: block; font-size: clamp(.8rem, 3vw, 1rem); letter-spacing: .16em; font-weight: 700; color: #D8D4C8; }
   /* one banner: the standalone sign steps aside once the combined card is showing */
-  body:has(#unlocked:not([hidden])) .sign-top { display: none; }
+  body:has(#unlocked:not([hidden])) .sign-top, html.acs-in .sign-top, html.acs-in #locked { display: none; }
   body:has(#unlocked:not([hidden])) #unlocked { margin-top: clamp(1.75rem, 5vw, 2.75rem); }
   .mcg-card .head { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(1.75rem, 6vw, 2.9rem); line-height: 1.02; letter-spacing: .03em; text-transform: uppercase; color: #F6F3EA; }
   .mcg-card .head span { color: var(--gold); }
@@ -404,6 +404,8 @@
     .acts .btn.sm { flex: 1 1 auto; }
   }
 </style>
+<!-- Returning visitors: skip the signed-out view from the first paint, so the old sign never flashes. -->
+<script>try { if (localStorage.getItem("acs_token")) document.documentElement.classList.add("acs-in"); } catch (e) {}</script>
 <!-- Google Analytics (GA4): visits, traffic sources and banner clicks. No names or emails are sent. -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-9Z1Q07MJQ5"></script>
 <script>
@@ -1122,6 +1124,7 @@ async function unlock(token, fresh) {
 
 $("#signout-btn").addEventListener("click", () => {
   store.del("acs_token"); store.del("acs_email");
+  document.documentElement.classList.remove("acs-in");
   $("#unlocked").hidden = true; $("#locked").hidden = false;
   showStep("email"); $("#email").value = ""; $("#consent").checked = false;
   ["#fullname", "#company", "#jobtitle"].forEach((id) => { $(id).value = ""; });
@@ -1179,7 +1182,7 @@ $("#signout-btn").addEventListener("click", () => {
   if (token) {
     $("#locked").hidden = true;
     const ok = await unlock(token, false);
-    if (!ok) $("#locked").hidden = false;
+    if (!ok) { document.documentElement.classList.remove("acs-in"); $("#locked").hidden = false; }
   }
   showStep("email");
   const s = await summaryP;

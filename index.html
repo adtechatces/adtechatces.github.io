@@ -397,17 +397,25 @@
     .acts .btn.sm { flex: 1 1 auto; }
   }
 </style>
+<!-- Google Analytics (GA4): visits, traffic sources and banner clicks. No names or emails are sent. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-9Z1Q07MJQ5"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-9Z1Q07MJQ5");
+</script>
 </head>
 <body>
 
 <aside class="mcg-top" aria-label="Presented by Media Consulting Group">
   <div class="in">
-    <a class="logo" href="https://www.wermcg.com/" target="_blank" rel="noopener"><img src="mcg-lockup.svg" alt="Media Consulting Group" width="169" height="44"></a>
+    <a class="logo" data-mcg="logo" href="https://www.wermcg.com/?utm_source=adtechatces&amp;utm_medium=banner&amp;utm_campaign=ces2027&amp;utm_content=header_logo" target="_blank" rel="noopener"><img src="mcg-lockup.svg" alt="Media Consulting Group" width="169" height="44"></a>
     <p class="say">Best media for our clients. <span>Best events for you.</span></p>
     <div class="links">
-      <a class="gold" href="https://www.wermcg.com/#explainer-video" target="_blank" rel="noopener">▸ Watch</a>
-      <a href="https://www.wermcg.com/events" target="_blank" rel="noopener">Meet</a>
-      <a href="https://www.wermcg.com/discovery" target="_blank" rel="noopener"><span class="short">Start</span><span class="long">Improve your media</span></a>
+      <a class="gold" data-mcg="watch" href="https://www.wermcg.com/?utm_source=adtechatces&amp;utm_medium=banner&amp;utm_campaign=ces2027&amp;utm_content=header_watch#explainer-video" target="_blank" rel="noopener">▸ Watch</a>
+      <a data-mcg="meet" href="https://www.wermcg.com/events?utm_source=adtechatces&amp;utm_medium=banner&amp;utm_campaign=ces2027&amp;utm_content=header_meet" target="_blank" rel="noopener">Meet</a>
+      <a data-mcg="start" href="https://www.wermcg.com/discovery?utm_source=adtechatces&amp;utm_medium=banner&amp;utm_campaign=ces2027&amp;utm_content=header_start" target="_blank" rel="noopener"><span class="short">Start</span><span class="long">Improve your media</span></a>
     </div>
   </div>
 </aside>
@@ -526,9 +534,9 @@
         </div>
         <p class="head">We pick the best media for our clients, <span>and the best events for you.</span></p>
         <div class="mcg-tiles">
-          <a class="mcg-tile" style="--c:#7EDCCB" href="https://www.wermcg.com/#explainer-video" target="_blank" rel="noopener"><span class="k">WATCH</span><span class="t">See MCG explained on video</span><span class="go" aria-hidden="true">→</span></a>
-          <a class="mcg-tile" style="--c:#FFC14D" href="https://www.wermcg.com/events" target="_blank" rel="noopener"><span class="k">MEET</span><span class="t">Book time with us in Vegas</span><span class="go" aria-hidden="true">→</span></a>
-          <a class="mcg-tile" style="--c:#F49AB2" href="https://www.wermcg.com/discovery" target="_blank" rel="noopener"><span class="k">START</span><span class="t">Ready to improve your media?</span><span class="s">Five-minute intake, mostly clicks</span><span class="go" aria-hidden="true">→</span></a>
+          <a class="mcg-tile" data-mcg="watch" style="--c:#7EDCCB" href="https://www.wermcg.com/?utm_source=adtechatces&amp;utm_medium=banner&amp;utm_campaign=ces2027&amp;utm_content=card_watch#explainer-video" target="_blank" rel="noopener"><span class="k">WATCH</span><span class="t">See MCG explained on video</span><span class="go" aria-hidden="true">→</span></a>
+          <a class="mcg-tile" data-mcg="meet" style="--c:#FFC14D" href="https://www.wermcg.com/events?utm_source=adtechatces&amp;utm_medium=banner&amp;utm_campaign=ces2027&amp;utm_content=card_meet" target="_blank" rel="noopener"><span class="k">MEET</span><span class="t">Book time with us in Vegas</span><span class="go" aria-hidden="true">→</span></a>
+          <a class="mcg-tile" data-mcg="start" style="--c:#F49AB2" href="https://www.wermcg.com/discovery?utm_source=adtechatces&amp;utm_medium=banner&amp;utm_campaign=ces2027&amp;utm_content=card_start" target="_blank" rel="noopener"><span class="k">START</span><span class="t">Ready to improve your media?</span><span class="s">Five-minute intake, mostly clicks</span><span class="go" aria-hidden="true">→</span></a>
         </div>
       </div>
     </aside>
@@ -664,6 +672,18 @@ function parseTimes(t) {
   return null;
 }
 function startMinutes(t) { const r = parseTimes(t); return r ? r.start : 24 * 60; }
+
+/* Analytics helper: safe when the tag is blocked; never pass names or emails here. */
+function track(name, params) { try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch (e) {} }
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("[data-mcg], .acts a.gold, [data-cal], [data-star]");
+  if (!a) return;
+  if (a.dataset.mcg) return track("mcg_banner_click", { placement: a.closest(".mcg-top") ? "header" : "card", target: a.dataset.mcg });
+  const title = (a.closest("article")?.querySelector("h4")?.textContent || "").trim().slice(0, 100);
+  if (a.matches("a.gold")) return track("rsvp_click", { event_title: title });
+  if (a.dataset.cal) return track("add_to_calendar", { event_title: title });
+  if (a.dataset.star && a.getAttribute("aria-pressed") !== "true") return track("save_event", { event_title: title });
+}, true);
 
 async function api(payload) {
   const ctrl = new AbortController();
@@ -817,6 +837,7 @@ $("#step-email").addEventListener("submit", async (e) => {
   btn.disabled = true; btn.textContent = "Sending…"; say(msg, "");
   state.who = who;
   const res = await api({ action: "request", email, consent: true, hp: $("#website").value, source: sourceTag(), ...who });
+  if (res.ok) track("sign_up_request");
   btn.disabled = false; btn.textContent = "Email me a code";
   if (!res.ok && res.error !== "cooldown") {
     if (["invalid_email", "disposable", "no_mail_server"].includes(res.error)) $("#email").setAttribute("aria-invalid", "true");
@@ -1082,6 +1103,7 @@ async function unlock(token, fresh) {
   $("#locked").hidden = true;
   $("#unlocked").hidden = false;
   render();
+  track(fresh ? "sign_up" : "returning_unlock");
   if (fresh) $("#mcg-card").scrollIntoView({ block: "start" });
   return true;
 }

@@ -143,33 +143,27 @@
   }
   @keyframes ticker { to { transform: translateX(-50%); } }
 
-  /* ============ MCG marquee plate: shown only once the list is unlocked, then stays docked while you scroll ============ */
-  body:has(#unlocked:not([hidden])) { padding-bottom: 190px; }
-  .mcg-dock {
-    position: fixed; z-index: 50; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%); width: min(366px, calc(100vw - 24px));
-    display: none; padding: 13px; border-radius: 10px; text-decoration: none; color: #F6F3EA;
+  /* ============ MCG marquee card: sits inside the schedule, after the first day ============ */
+  .mcg-card {
+    margin: 0 0 2.2rem; padding: 15px; border-radius: 10px;
     background-color: #28212E;
     background-image: radial-gradient(circle, #FFF1C9 0 2px, #FFC14D 3px 4.5px, rgba(255,193,77,.28) 5.5px, transparent 8.5px);
     background-size: 17px 17px; background-repeat: round;
-    box-shadow: 0 -6px 40px rgba(0,0,0,.7), 0 0 40px rgba(255,193,77,.22);
+    box-shadow: 0 0 60px rgba(255,193,77,.18);
   }
-  body:has(#unlocked:not([hidden])) .mcg-dock { display: block; }
-  .mcg-dock:hover { color: #fff; }
-  .mcg-dock .plate {
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
-    background: #14101A; border-radius: 4px; padding: 12px 14px; text-align: center;
-    font-family: var(--display); font-weight: 800; line-height: 1; letter-spacing: .05em; font-size: 19px;
-  }
-  .mcg-dock img { height: 40px; width: auto; display: block; }
-  .mcg-dock .gold { color: var(--gold); }
-  .mcg-dock .watch { font: 700 14px/1 var(--text-font); letter-spacing: 0; color: var(--champagne); }
-  @media (min-width: 900px) {
-    body:has(#unlocked:not([hidden])) { padding-bottom: 0; }
-    .mcg-dock { left: auto; right: 20px; bottom: 20px; transform: none; width: 320px; }
-    .mcg-dock .plate { font-size: 17px; }
-    .mcg-dock img { height: 38px; }
-  }
+  .mcg-card .plate { background: #14101A; border-radius: 4px; padding: clamp(1.1rem, 3.5vw, 1.75rem); display: flex; flex-direction: column; gap: 1.1rem; }
+  .mcg-card .by { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne); }
+  .mcg-card .by img { height: clamp(44px, 9vw, 62px); width: auto; display: block; }
+  .mcg-card .head { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(1.75rem, 6vw, 2.9rem); line-height: 1.02; letter-spacing: .03em; text-transform: uppercase; color: #F6F3EA; }
+  .mcg-card .head span { color: var(--gold); }
+  .mcg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+  .mcg-tile { display: flex; flex-direction: column; gap: .5rem; padding: 1.1rem 1.2rem; border-radius: 12px; border: 1px solid var(--line-hi); background: #201826; color: var(--text); text-decoration: none; }
+  .mcg-tile:hover { border-color: var(--champagne); color: #fff; }
+  .mcg-tile .k { font-size: .8rem; font-weight: 700; letter-spacing: .14em; color: var(--c); }
+  .mcg-tile .t { font-family: var(--display); font-weight: 800; font-size: 1.7rem; line-height: 1.05; letter-spacing: .02em; }
+  .mcg-tile .s { color: var(--muted); font-size: .95rem; line-height: 1.35; }
+  .mcg-tile .go { color: var(--c); font-weight: 700; font-size: 1.1rem; margin-top: auto; }
+  @media (max-width: 760px) { .mcg-tiles { grid-template-columns: 1fr; } }
 
   /* ============ Buttons, chips ============ */
   .btn {
@@ -515,15 +509,6 @@
     </details>
   </footer>
 </main>
-
-<a class="mcg-dock" href="https://www.wermcg.com/#explainer-video" target="_blank" rel="noopener" aria-label="Presented by Media Consulting Group. Best media for our clients, best events for you. Watch the video.">
-  <span class="plate">
-    <img src="mcg-lockup.svg" alt="" width="153" height="40">
-    <span>BEST MEDIA FOR OUR CLIENTS</span>
-    <span class="gold">BEST EVENTS FOR YOU</span>
-    <span class="watch">▸ Watch the video</span>
-  </span>
-</a>
 
 
 <script>
@@ -893,6 +878,18 @@ function cardHTML(ev) {
   </article>`;
 }
 
+const MCG_CARD = `<aside class="mcg-card" aria-label="Presented by Media Consulting Group">
+  <div class="plate">
+    <div class="by"><span>Presented by</span><img src="mcg-lockup.svg" alt="Media Consulting Group" width="238" height="62"></div>
+    <p class="head">We pick the best media for our clients, <span>and the best events for you.</span></p>
+    <div class="mcg-tiles">
+      <a class="mcg-tile" style="--c:#7EDCCB" href="https://www.wermcg.com/#explainer-video" target="_blank" rel="noopener"><span class="k">WATCH</span><span class="t">See MCG explained on video</span><span class="go" aria-hidden="true">→</span></a>
+      <a class="mcg-tile" style="--c:#FFC14D" href="https://www.wermcg.com/events" target="_blank" rel="noopener"><span class="k">MEET</span><span class="t">Book time with us in Vegas</span><span class="go" aria-hidden="true">→</span></a>
+      <a class="mcg-tile" style="--c:#F49AB2" href="https://www.wermcg.com/discovery" target="_blank" rel="noopener"><span class="k">START</span><span class="t">Ready to improve your media?</span><span class="s">Five-minute intake, mostly clicks</span><span class="go" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</aside>`;
+
 function renderList() {
   const pool = state.events.filter(baseFilter);
   const singles = pool.filter((ev) => !ev.multi).sort((a, b) => keyOf(a.s).localeCompare(keyOf(b.s)) || a.mins - b.mins || a.name.localeCompare(b.name));
@@ -927,6 +924,7 @@ function renderList() {
     if (open) parts.push(`<p class="allweek-note"><span>Plus ${open} suite${open === 1 ? "" : "s"}, lounge${open === 1 ? "" : "s"} and multi-day program${open === 1 ? "" : "s"} open this day.</span> <button type="button" class="btn sm" data-goto="allweek">See all week</button></p>`);
   }
 
+  const hasEvents = parts.length > 0;
   if (!parts.length) {
     const filtered = state.cats.size || state.q || state.savedOnly;
     parts.push(`<div class="empty">${state.savedOnly && !state.saved.size
@@ -934,6 +932,7 @@ function renderList() {
       : filtered ? "No events match these filters." : "Nothing listed for this day yet."}
       ${filtered ? `<p><button type="button" class="btn sm" data-clear="1">Clear filters</button></p>` : `<p><a href="#submit">Know of one? Send it over.</a></p>`}</div>`);
   }
+  if (hasEvents) parts.splice(1, 0, MCG_CARD);
   $("#list").innerHTML = parts.join("");
 
   const fresh = state.events.filter((e) => e.isNew).length;

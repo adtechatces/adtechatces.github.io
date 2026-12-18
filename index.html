@@ -158,7 +158,10 @@
   .mcg-card .line { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.4rem; }
   .mcg-card .t1 { font-size: clamp(1.9rem, 7.4vw, 3rem); letter-spacing: .05em; text-shadow: 0 0 20px rgba(255,236,200,.3); }
   .mcg-card .t1 b { color: var(--gold); font-weight: 800; text-shadow: 0 0 24px rgba(255,193,77,.5); }
-  .mcg-card .t2 { display: block; margin-top: .6rem; font-size: clamp(.8rem, 3vw, 1rem); letter-spacing: .16em; font-weight: 700; color: #D8D4C8; }
+  .mcg-card .sub { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin-top: .6rem; }
+  .mcg-card .li { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid var(--line-hi); color: var(--text); font: 700 .92rem/1 var(--text-font); letter-spacing: 0; text-decoration: none; }
+  .mcg-card .li:hover { border-color: var(--champagne); color: #fff; }
+  .mcg-card .t2 { display: block; font-size: clamp(.8rem, 3vw, 1rem); letter-spacing: .16em; font-weight: 700; color: #D8D4C8; }
   /* one banner: the standalone sign steps aside once the combined card is showing */
   body:has(#unlocked:not([hidden])) .sign-top { display: none; }
   body:has(#unlocked:not([hidden])) #unlocked { margin-top: clamp(1.75rem, 5vw, 2.75rem); }
@@ -530,7 +533,10 @@
             <span class="t1">ADTECH AT CES <b>2027</b></span>
             <span class="by"><span>presented by</span><img src="mcg-lockup.svg" alt="Media Consulting Group" width="238" height="62"></span>
           </div>
-          <span class="t2">JAN 6–9 LAS VEGAS</span>
+          <div class="sub">
+            <span class="t2">JAN 6–9 LAS VEGAS</span>
+            <a class="li" data-mcg="linkedin" href="https://www.linkedin.com/groups/9105298/" target="_blank" rel="noopener">Follow us on LinkedIn <span aria-hidden="true">→</span></a>
+          </div>
         </div>
         <p class="head">We pick the best media for our clients, <span>and the best events for you.</span></p>
         <div class="mcg-tiles">

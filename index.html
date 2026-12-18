@@ -152,8 +152,16 @@
     box-shadow: 0 0 60px rgba(255,193,77,.18);
   }
   .mcg-card .plate { background: #14101A; border-radius: 4px; padding: clamp(1.1rem, 3.5vw, 1.75rem); display: flex; flex-direction: column; gap: 1.1rem; }
-  .mcg-card .by { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne); }
+  .mcg-card .by { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .9rem; font-family: var(--text-font); line-height: 1.2; font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--champagne); }
   .mcg-card .by img { height: clamp(44px, 9vw, 62px); width: auto; display: block; }
+  .mcg-card .top { padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); font-family: var(--display); font-weight: 800; line-height: 1; color: #F6F3EA; }
+  .mcg-card .line { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1.4rem; }
+  .mcg-card .t1 { font-size: clamp(1.9rem, 7.4vw, 3rem); letter-spacing: .05em; text-shadow: 0 0 20px rgba(255,236,200,.3); }
+  .mcg-card .t1 b { color: var(--gold); font-weight: 800; text-shadow: 0 0 24px rgba(255,193,77,.5); }
+  .mcg-card .t2 { display: block; margin-top: .6rem; font-size: clamp(.8rem, 3vw, 1rem); letter-spacing: .16em; font-weight: 700; color: #D8D4C8; }
+  /* one banner: the standalone sign steps aside once the combined card is showing */
+  body:has(#unlocked:not([hidden])) .sign-top { display: none; }
+  body:has(#unlocked:not([hidden])) #unlocked { margin-top: clamp(1.75rem, 5vw, 2.75rem); }
   .mcg-card .head { margin: 0; font-family: var(--display); font-weight: 800; font-size: clamp(1.75rem, 6vw, 2.9rem); line-height: 1.02; letter-spacing: .03em; text-transform: uppercase; color: #F6F3EA; }
   .mcg-card .head span { color: var(--gold); }
   .mcg-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
@@ -509,7 +517,13 @@
   <section id="unlocked" class="block" aria-labelledby="schedule-title" hidden>
     <aside class="mcg-card" id="mcg-card" aria-label="Presented by Media Consulting Group">
       <div class="plate">
-        <div class="by"><span>Presented by</span><img src="mcg-lockup.svg" alt="Media Consulting Group" width="238" height="62"></div>
+        <div class="top">
+          <div class="line">
+            <span class="t1">ADTECH AT CES <b>2027</b></span>
+            <span class="by"><span>presented by</span><img src="mcg-lockup.svg" alt="Media Consulting Group" width="238" height="62"></span>
+          </div>
+          <span class="t2">JAN 6–9 LAS VEGAS</span>
+        </div>
         <p class="head">We pick the best media for our clients, <span>and the best events for you.</span></p>
         <div class="mcg-tiles">
           <a class="mcg-tile" style="--c:#7EDCCB" href="https://www.wermcg.com/#explainer-video" target="_blank" rel="noopener"><span class="k">WATCH</span><span class="t">See MCG explained on video</span><span class="go" aria-hidden="true">→</span></a>

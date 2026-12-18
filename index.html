@@ -143,6 +143,34 @@
   }
   @keyframes ticker { to { transform: translateX(-50%); } }
 
+  /* ============ MCG marquee plate: shown only once the list is unlocked, then stays docked while you scroll ============ */
+  body:has(#unlocked:not([hidden])) { padding-bottom: 190px; }
+  .mcg-dock {
+    position: fixed; z-index: 50; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%); width: min(366px, calc(100vw - 24px));
+    display: none; padding: 13px; border-radius: 10px; text-decoration: none; color: #F6F3EA;
+    background-color: #28212E;
+    background-image: radial-gradient(circle, #FFF1C9 0 2px, #FFC14D 3px 4.5px, rgba(255,193,77,.28) 5.5px, transparent 8.5px);
+    background-size: 17px 17px; background-repeat: round;
+    box-shadow: 0 -6px 40px rgba(0,0,0,.7), 0 0 40px rgba(255,193,77,.22);
+  }
+  body:has(#unlocked:not([hidden])) .mcg-dock { display: block; }
+  .mcg-dock:hover { color: #fff; }
+  .mcg-dock .plate {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: #14101A; border-radius: 4px; padding: 12px 14px; text-align: center;
+    font-family: var(--display); font-weight: 800; line-height: 1; letter-spacing: .05em; font-size: 19px;
+  }
+  .mcg-dock img { height: 40px; width: auto; display: block; }
+  .mcg-dock .gold { color: var(--gold); }
+  .mcg-dock .watch { font: 700 14px/1 var(--text-font); letter-spacing: 0; color: var(--champagne); }
+  @media (min-width: 900px) {
+    body:has(#unlocked:not([hidden])) { padding-bottom: 0; }
+    .mcg-dock { left: auto; right: 20px; bottom: 20px; transform: none; width: 320px; }
+    .mcg-dock .plate { font-size: 17px; }
+    .mcg-dock img { height: 38px; }
+  }
+
   /* ============ Buttons, chips ============ */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
@@ -487,6 +515,15 @@
     </details>
   </footer>
 </main>
+
+<a class="mcg-dock" href="https://www.wermcg.com/#explainer-video" target="_blank" rel="noopener" aria-label="Presented by Media Consulting Group. Best media for our clients, best events for you. Watch the video.">
+  <span class="plate">
+    <img src="mcg-lockup.svg" alt="" width="153" height="40">
+    <span>BEST MEDIA FOR OUR CLIENTS</span>
+    <span class="gold">BEST EVENTS FOR YOU</span>
+    <span class="watch">▸ Watch the video</span>
+  </span>
+</a>
 
 
 <script>

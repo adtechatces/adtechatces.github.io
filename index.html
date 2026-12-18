@@ -378,6 +378,9 @@
   .host-cta .actions { display: flex; flex-direction: column; gap: .6rem; }
   .plain-email { color: var(--faint); font-size: .9rem; margin: .2rem 0 0; text-align: center; }
   footer { padding: 2.5rem 0 3rem; color: var(--faint); font-size: .9rem; }
+  footer .acs-li a { display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid var(--line-hi); color: var(--text); font-weight: 700; font-size: .95rem; text-decoration: none; }
+  footer .acs-li a:hover { border-color: var(--champagne); color: #fff; }
+  footer .acs-li img { width: 24px; height: 24px; border-radius: 4px; display: block; margin-left: -.25rem; }
   footer p { margin: 0 0 .5rem; max-width: 72ch; }
   footer details { margin: .8rem 0; }
   footer summary { cursor: pointer; color: var(--muted); font-weight: 700; }
@@ -536,7 +539,7 @@
           </div>
           <div class="sub">
             <span class="t2">JAN 6–9 LAS VEGAS</span>
-            <a class="li" data-mcg="linkedin" href="https://www.linkedin.com/groups/9105298/" target="_blank" rel="noopener"><img src="linkedin.png" alt="" width="24" height="24">Follow us on LinkedIn <span aria-hidden="true">→</span></a>
+            <a class="li" data-mcg="linkedin" href="https://www.linkedin.com/company/media-consulting-group-ads/" target="_blank" rel="noopener"><img src="linkedin.png" alt="" width="24" height="24">Follow MCG on LinkedIn <span aria-hidden="true">→</span></a>
           </div>
         </div>
         <p class="head">We pick the best media for our clients, <span>and the best events for you.</span></p>
@@ -590,6 +593,7 @@
   </section>
 
   <footer>
+    <p class="acs-li"><a data-acs="linkedin_group" href="https://www.linkedin.com/groups/9105298/" target="_blank" rel="noopener"><img src="linkedin.png" alt="" width="24" height="24">Join our LinkedIn group <span aria-hidden="true">→</span></a></p>
     <p>The Adtech at CES group admins keep this list up to date. It's independent and volunteer-run, and not affiliated with CES or the Consumer Technology Association.</p>
     <p>Details change. Confirm times, venues and access with each host before you go.</p>
     <details id="privacy">
@@ -683,8 +687,9 @@ function startMinutes(t) { const r = parseTimes(t); return r ? r.start : 24 * 60
 /* Analytics helper: safe when the tag is blocked; never pass names or emails here. */
 function track(name, params) { try { if (typeof gtag === "function") gtag("event", name, params || {}); } catch (e) {} }
 document.addEventListener("click", (e) => {
-  const a = e.target.closest && e.target.closest("[data-mcg], .acts a.gold, [data-cal], [data-star]");
+  const a = e.target.closest && e.target.closest("[data-mcg], [data-acs], .acts a.gold, [data-cal], [data-star]");
   if (!a) return;
+  if (a.dataset.acs) return track("adtech_linkedin_click");
   if (a.dataset.mcg) return track("mcg_banner_click", { placement: a.closest(".mcg-top") ? "header" : "card", target: a.dataset.mcg });
   const title = (a.closest("article")?.querySelector("h4")?.textContent || "").trim().slice(0, 100);
   if (a.matches("a.gold")) return track("rsvp_click", { event_title: title });

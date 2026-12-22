@@ -736,7 +736,7 @@ const PERSONAL = ["gmail.com", "googlemail.com", "yahoo.com", "ymail.com", "rock
 const PERSONAL_RE = /^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|aol|gmx|yandex|protonmail)\.[a-z.]+$/;
 const isPersonal = (email) => { const d = email.slice(email.lastIndexOf("@") + 1).toLowerCase(); return PERSONAL.includes(d) || PERSONAL_RE.test(d); };
 /* Personal addresses approved by hand, stored as SHA-256 of the lowercased email */
-const ALLOWED = ["538a3f3ccd80b724ed9887fab6fe821d959957476e836ea310fb785ade78e43a"];
+const ALLOWED = ["538a3f3ccd80b724ed9887fab6fe821d959957476e836ea310fb785ade78e43a", "de475a5614a582434153f2833d41bee1c813a18dda47e657926f02aa54a2d6d5"];
 const sha256hex = async (t) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))).map((b) => b.toString(16).padStart(2, "0")).join("");
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,24}$/;
 

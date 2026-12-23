@@ -309,6 +309,11 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .step-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-top: 1rem; font-size: .96rem; }
   .gate .btn.gold { width: 100%; }
+  .gate .follow-mcg { width: 100%; gap: .6rem; padding: .7rem 1rem; background: #201826; border-color: var(--gold); white-space: nowrap; box-shadow: 0 6px 24px rgba(255,193,77,.18); }
+  .gate .follow-mcg:hover { background: #2A2031; border-color: #FFD27A; }
+  .follow-mcg .mark { height: 28px; width: auto; flex: none; }
+  .follow-skip { justify-content: center; }
+  .follow-skip .linkish { min-height: 44px; }
 
   /* ============ Schedule (unlocked) ============ */
   .who { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; color: var(--faint); font-size: .92rem; margin: 0 0 1rem; }
@@ -526,6 +531,16 @@
             <button type="button" class="linkish" id="change-btn">Use a different email</button>
           </div>
         </form>
+
+        <!-- Step 3: optional LinkedIn follow -->
+        <div id="step-follow" hidden>
+          <h3 tabindex="-1" id="follow-title">Welcome to Adtech at CES</h3>
+          <p class="lead">Brought to you by MCG. Follow us to see what we're up to.</p>
+          <a class="btn big follow-mcg" id="follow-btn" href="https://www.linkedin.com/company/media-consulting-group-ads/" target="_blank" rel="noopener" aria-label="Follow MCG on LinkedIn"><img class="mark" src="mcg-mark.svg" alt="" width="25" height="28"><span>Follow MCG on</span><img src="linkedin.png" alt="" width="24" height="24"></a>
+          <div class="step-links follow-skip">
+            <button type="button" class="linkish" id="follow-skip">Skip, take me to the list</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -816,6 +831,7 @@ function renderPreview(s) {
 function showStep(which) {
   $("#step-email").hidden = which !== "email";
   $("#step-code").hidden = which !== "code";
+  $("#step-follow").hidden = which !== "follow";
 }
 function tickResend() {
   const btn = $("#resend-btn");
@@ -888,8 +904,22 @@ $("#step-code").addEventListener("submit", async (e) => {
   if (!res.ok) { say(msg, (MESSAGES[res.error] || MESSAGES.server)(res)); $("#code").select(); return; }
   store.set("acs_token", res.token);
   store.set("acs_email", res.email);
-  await unlock(res.token, true);
+  state.token = res.token;
+  showStep("follow");
+  $("#follow-title").focus();
+  track("follow_step_view");
 });
+
+/* Optional follow step: either choice opens the list. */
+async function enterList() {
+  if (state.entering) return;
+  state.entering = true;
+  const ok = await unlock(state.token, true);
+  state.entering = false;
+  if (!ok) showStep("code");
+}
+$("#follow-btn").addEventListener("click", () => { track("follow_step_click"); enterList(); });
+$("#follow-skip").addEventListener("click", () => { track("follow_step_skip"); enterList(); });
 
 $("#resend-btn").addEventListener("click", async () => {
   const btn = $("#resend-btn");
